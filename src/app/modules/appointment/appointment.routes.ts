@@ -14,11 +14,11 @@ router.get("/", auth(UserRole.ADMIN), AppointmentController.getAllAppointments);
 
 router.get("/my-appointments", auth(UserRole.PATIENT, UserRole.DOCTOR), AppointmentController.getMyAppointments);
 
+router.get("/:id/join", auth(UserRole.PATIENT, UserRole.DOCTOR), AppointmentController.getVideoCallLink);
+
 router.get("/:id", auth(UserRole.ADMIN), AppointmentController.getAppointmentsById);
 
 router.post('/:id/initiate-payment', auth(UserRole.PATIENT), paymentLimiter, AppointmentController.initiatePayment);
-
-router.patch("/meet-link/:id", auth(UserRole.DOCTOR, UserRole.ADMIN), AppointmentController.updateAppointmentVideoLink);
 
 router.patch("/status/:id", auth(UserRole.DOCTOR, UserRole.ADMIN), AppointmentController.updateAppointmentStatus);
 

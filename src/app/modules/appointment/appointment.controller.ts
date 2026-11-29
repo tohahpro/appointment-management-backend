@@ -80,20 +80,6 @@ const updateAppointmentStatus = catchAsync(async (req: Request, res: Response) =
     })
 });
 
-const updateAppointmentVideoLink = catchAsync(async (req: Request, res: Response) => {
-    const { id } = req.params;
-    const { videoCallingID } = req.body;
-    const user = req.user;
-    const result = await AppointmentService.updateAppointmentVideoLink(user as IJWTPayload, id as string, videoCallingID);
-
-    sendResponse(res, {
-        statusCode: 200,
-        success: true,
-        message: "Appointment updated successfully!",
-        data: result
-    })
-});
-
 
 const initiatePayment = catchAsync(async (req: Request, res: Response) => {
     const user = req.user;
@@ -110,12 +96,26 @@ const initiatePayment = catchAsync(async (req: Request, res: Response) => {
 });
 
 
+const getVideoCallLink = catchAsync(async (req: Request, res: Response) => {
+    const user = req.user;
+    const { id } = req.params;
+    const result = await AppointmentService.getVideoCallLink(user as IJWTPayload, id as string);
+
+    sendResponse(res, {
+        statusCode: httpStatus.OK,
+        success: true,
+        message: "Video call link fetched successfully",
+        data: result
+    })
+});
+
+
 export const AppointmentController = {
     createAppointment,
     getMyAppointments,
     getAllAppointments,
     updateAppointmentStatus,
-    updateAppointmentVideoLink,
     getAppointmentsById,
-    initiatePayment
+    initiatePayment,
+    getVideoCallLink
 }

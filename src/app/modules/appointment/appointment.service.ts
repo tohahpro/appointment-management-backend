@@ -45,7 +45,7 @@ const createAppointment = async (user: IJWTPayload, payload: { doctorId: string,
     }
 
     // Create video call link
-    // const videoCallLink = uuidv4();
+    const videoCallLink = uuidv4();
 
     const result = await prisma.$transaction(async (tnx) => {
         const appointmentData = await tnx.appointment.create({
@@ -53,7 +53,7 @@ const createAppointment = async (user: IJWTPayload, payload: { doctorId: string,
                 patientId: patientData.id,
                 doctorId: doctorData.id,
                 scheduleId: payload.scheduleId,
-                // videoCallingID: videoCallLink
+                videoCallingID: videoCallLink
             }
         })
 
@@ -151,6 +151,7 @@ const getMyAppointments = async (user: IJWTPayload, filters: any, options: any) 
         orderBy: {
             [sortBy]: sortOrder
         },
+        omit: { videoCallingID: true },
         include: user.role === UserRole.DOCTOR ?
             {
                 patient: true,
@@ -178,8 +179,6 @@ const getMyAppointments = async (user: IJWTPayload, filters: any, options: any) 
                     }
                 },
                 schedule: true,
-                review: true,
-                prescription: true,
                 payment: true,
                 patient: true
             }
@@ -280,34 +279,6 @@ const updateAppointmentStatus = async (user: IJWTPayload, appointmentId: string,
             },
             data: {
                 status: status
-            }
-        })
-        return updatedAppointment;
-    }
-}
-
-const updateAppointmentVideoLink = async (user: IJWTPayload, appointmentId: string, videoCallingID: string) => {
-
-    const appointmentData = await prisma.appointment.findUnique({
-        where: { id: appointmentId },
-        include: {
-            doctor: true
-        }
-    });
-
-    if (!appointmentData) {
-        throw new Error("Appointment not found");
-    }
-
-    if (user.role === UserRole.DOCTOR) {
-        if (!(user.email === appointmentData.doctor.email)) {
-            throw new ApiError(httpStatus.BAD_REQUEST, "You are not authorized to update this appointment");
-        }
-
-        const updatedAppointment = await prisma.appointment.update({
-            where: { id: appointmentId },
-            data: {
-                videoCallingID: videoCallingID
             }
         })
         return updatedAppointment;
@@ -445,13 +416,78 @@ const initiatePaymentForAppointment = async (appointmentId: string, user: IAuthU
     return { paymentUrl: session.url };
 };
 
+const JOIN_BEFORE_MINUTES = 10; 
+const JOIN_AFTER_END_MINUTES = 0; 
+
+const getVideoCallLink = async (user: IJWTPayload, appointmentId: string) => {
+    const appointment = await prisma.appointment.findUnique({
+        where: { id: appointmentId },
+        include: { patient: true, doctor: true, schedule: true },
+    });
+
+    if (!appointment) {
+        throw new ApiError(httpStatus.NOT_FOUND, "Appointment not found");
+    }
+
+    const isPatientOwner =
+        user.role === UserRole.PATIENT && appointment.patient.email === user.email;
+    const isDoctorOwner =
+        user.role === UserRole.DOCTOR && appointment.doctor.email === user.email;
+
+    if (!isPatientOwner && !isDoctorOwner) {
+        throw new ApiError(httpStatus.FORBIDDEN, "You are not allowed to join this call");
+    }
+
+    if (appointment.paymentStatus !== PaymentStatus.Paid) {
+        throw new ApiError(httpStatus.BAD_REQUEST, "Please complete the payment to join the call");
+    }
+
+    if (
+        appointment.status === AppointmentStatus.CANCELLED ||
+        appointment.status === AppointmentStatus.COMPLETED
+    ) {
+        throw new ApiError(httpStatus.BAD_REQUEST, "This appointment is already completed or cancelled");
+    }
+
+    if (!appointment.videoCallingID) {
+        throw new ApiError(httpStatus.BAD_REQUEST, "Video call is not available for this appointment");
+    }
+
+    
+    if (process.env.VIDEO_CALL_SKIP_TIME_CHECK !== "true") {
+        const now = Date.now();
+        const opensAt = appointment.schedule.startDateTime.getTime() - JOIN_BEFORE_MINUTES * 60 * 1000;
+        const closesAt = appointment.schedule.endDateTime.getTime() + JOIN_AFTER_END_MINUTES * 60 * 1000;
+
+        if (now < opensAt) {
+            throw new ApiError(
+                httpStatus.BAD_REQUEST,
+                `The call opens ${JOIN_BEFORE_MINUTES} minutes before the appointment time`
+            );
+        }
+        if (now > closesAt) {
+            throw new ApiError(httpStatus.BAD_REQUEST, "The appointment time is over");
+        }
+    }
+
+   
+    if (isDoctorOwner && appointment.status === AppointmentStatus.SCHEDULE) {
+        await prisma.appointment.update({
+            where: { id: appointment.id },
+            data: { status: AppointmentStatus.INPROGRESS },
+        });
+    }
+
+    return { url: `https://meet.jit.si/tarevia-${appointment.videoCallingID}` };
+};
+
 export const AppointmentService = {
     createAppointment,
     getMyAppointments,
     getAllAppointments,
     getAppointmentsById,
     updateAppointmentStatus,
-    updateAppointmentVideoLink,
     cancelUnpaidAppointments,
-    initiatePaymentForAppointment
+    initiatePaymentForAppointment,
+    getVideoCallLink
 };
