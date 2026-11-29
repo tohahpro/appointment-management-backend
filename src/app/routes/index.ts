@@ -6,6 +6,8 @@ import { DoctorRoutes } from '../modules/doctor/doctor.routes';
 import { PatientRoutes } from '../modules/patient/patient.routes';
 import { DoctorScheduleRoutes } from '../modules/doctorSchedule/doctorSchedule.route';
 import { AppointmentRoutes } from '../modules/appointment/appointment.routes';
+import { ReviewRoutes } from '../modules/review/review.routes';
+import { PrescriptionRoutes } from '../modules/prescription/prescription.routes';
 
 
 const router = express.Router();
@@ -38,6 +40,14 @@ const moduleRoutes = [
     {
         path: '/appointment',
         route: AppointmentRoutes
+    },
+    {
+        path: '/review',
+        route: ReviewRoutes
+    },
+    {
+        path: '/prescription',
+        route: PrescriptionRoutes
     },
 ];
 

@@ -4,6 +4,7 @@ import catchAsync from "../../shared/catchAsync";
 import sendResponse from "../../shared/sendResponse";
 import { UserService } from './user.service';
 import { pick } from '../../helper/pick';
+import { IAuthUser } from '../../interfaces/common';
 import { userFilterableFields } from './user.constant';
 
 
@@ -69,12 +70,26 @@ const changeProfileStatus = catchAsync(async (req: Request, res: Response) => {
     })
 });
 
+const updateMyProfie = catchAsync(async (req: Request & { user?: any }, res: Response) => {
+
+    const user = req.user;
+    const result = await UserService.updateMyProfie(user as any, req);
+
+    sendResponse(res, {
+        statusCode: httpStatus.OK,
+        success: true,
+        message: "My profile updated!",
+        data: result
+    })
+});
+
 
 
 export const UserController = {
     createAdmin,
     createDoctor,
     createPatient,
+    updateMyProfie,
     getAllUsers,
     changeProfileStatus
 }

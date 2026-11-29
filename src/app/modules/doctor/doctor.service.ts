@@ -89,7 +89,13 @@ const getAllDoctors = async (options: IOptions, filters: any) => {
           }
         }
       },
-      schedule: true
+      schedule: true,
+      reviews: {
+        select: {
+          comment: true,
+          rating: true
+        }
+      }
     }
   })
 
@@ -251,6 +257,13 @@ const getDoctorById = async (id: string): Promise<Doctor | null> => {
       isDeleted: false
     },
     include: {
+      reviews: {
+        select: {
+          comment: true,
+          rating: true
+        }
+      },
+      
       doctorSpecialties: {
         include: {
           specialities: true

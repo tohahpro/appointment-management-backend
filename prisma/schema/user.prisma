@@ -56,6 +56,7 @@ model Doctor {
     schedule          Schedule[]
     appointments      Appointment[]
     prescriptions     Prescription[]
+    reviews           Review[]
 
     @@map("doctors")
 }
@@ -74,6 +75,7 @@ model Patient {
     user          User           @relation(fields: [email], references: [email])
     appointments  Appointment[]
     prescriptions Prescription[]
+    reviews       Review[]
 
     @@map("patients")
 }

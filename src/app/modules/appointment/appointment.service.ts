@@ -45,7 +45,7 @@ const createAppointment = async (user: IJWTPayload, payload: { doctorId: string,
     }
 
     // Create video call link
-    const videoCallLink = uuidv4();
+    // const videoCallLink = uuidv4();
 
     const result = await prisma.$transaction(async (tnx) => {
         const appointmentData = await tnx.appointment.create({
@@ -53,7 +53,7 @@ const createAppointment = async (user: IJWTPayload, payload: { doctorId: string,
                 patientId: patientData.id,
                 doctorId: doctorData.id,
                 scheduleId: payload.scheduleId,
-                videoCallingID: videoCallLink
+                // videoCallingID: videoCallLink
             }
         })
 
@@ -178,6 +178,8 @@ const getMyAppointments = async (user: IJWTPayload, filters: any, options: any) 
                     }
                 },
                 schedule: true,
+                review: true,
+                prescription: true,
                 payment: true,
                 patient: true
             }
@@ -278,6 +280,34 @@ const updateAppointmentStatus = async (user: IJWTPayload, appointmentId: string,
             },
             data: {
                 status: status
+            }
+        })
+        return updatedAppointment;
+    }
+}
+
+const updateAppointmentVideoLink = async (user: IJWTPayload, appointmentId: string, videoCallingID: string) => {
+
+    const appointmentData = await prisma.appointment.findUnique({
+        where: { id: appointmentId },
+        include: {
+            doctor: true
+        }
+    });
+
+    if (!appointmentData) {
+        throw new Error("Appointment not found");
+    }
+
+    if (user.role === UserRole.DOCTOR) {
+        if (!(user.email === appointmentData.doctor.email)) {
+            throw new ApiError(httpStatus.BAD_REQUEST, "You are not authorized to update this appointment");
+        }
+
+        const updatedAppointment = await prisma.appointment.update({
+            where: { id: appointmentId },
+            data: {
+                videoCallingID: videoCallingID
             }
         })
         return updatedAppointment;
@@ -421,6 +451,7 @@ export const AppointmentService = {
     getAllAppointments,
     getAppointmentsById,
     updateAppointmentStatus,
+    updateAppointmentVideoLink,
     cancelUnpaidAppointments,
     initiatePaymentForAppointment
 };

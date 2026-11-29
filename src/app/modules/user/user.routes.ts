@@ -30,4 +30,14 @@ router.post(
 router.get('/', auth(UserRole.ADMIN), UserController.getAllUsers)
 router.patch('/:id/status', auth(UserRole.ADMIN, UserRole.SUPER_ADMIN), UserController.changeProfileStatus);
 
+
+router.patch(
+    "/update-my-profile", auth(UserRole.ADMIN, UserRole.DOCTOR, UserRole.PATIENT), multerUpload.single('file'),
+    (req: Request, res: Response, next: NextFunction) => {
+        req.body = JSON.parse(req.body.data)
+        return UserController.updateMyProfie(req, res, next)
+    }
+);
+
+
 export const userRoutes = router
