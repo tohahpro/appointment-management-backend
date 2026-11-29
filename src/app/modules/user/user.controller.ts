@@ -4,7 +4,6 @@ import catchAsync from "../../shared/catchAsync";
 import sendResponse from "../../shared/sendResponse";
 import { UserService } from './user.service';
 import { pick } from '../../helper/pick';
-import { IAuthUser } from '../../interfaces/common';
 import { userFilterableFields } from './user.constant';
 
 
