@@ -13,7 +13,7 @@ const createPrescription = async (user: IJWTPayload, payload: Partial<Prescripti
     const appointmentData = await prisma.appointment.findUniqueOrThrow({
         where: {
             id: payload.appointmentId,
-            status: AppointmentStatus.Completed,
+            status: AppointmentStatus.COMPLETED,
             paymentStatus: PaymentStatus.Paid
         },
         include: {
@@ -25,7 +25,7 @@ const createPrescription = async (user: IJWTPayload, payload: Partial<Prescripti
         throw new Error("Appointment not found");
     }
 
-    if (user.role === UserRole.Doctor) {
+    if (user.role === UserRole.DOCTOR) {
         if (!(user.email === appointmentData.doctor.email)) {
             throw new ApiError(httpStatus.BAD_REQUEST, "You are not authorized to create this prescription");
         }
@@ -64,7 +64,11 @@ const getPrescriptions = async (user: IJWTPayload, options: IOptions) => {
         include: {
             doctor: true,
             patient: true,
-            appointment: true
+            appointment: {
+                include: {
+                    schedule: true,
+                },
+            },
         }
     });
 

@@ -3,12 +3,12 @@ import { Request, Response } from "express";
 import catchAsync from "../../shared/catchAsync";
 import sendResponse from "../../shared/sendResponse";
 import { IJWTPayload } from "../../types";
-import { PrescriptionService } from "./prescription..service";
+import { PrescriptionService } from "./prescription.service";
 import { pick } from "../../helper/pick";
 
 
 
-const createPrescription = catchAsync(async (req: Request & { user?: IJWTPayload }, res: Response) => {
+const createPrescription = catchAsync(async (req: Request & { user?: any }, res: Response) => {
 
     const user = req.user;
     const result = await PrescriptionService.createPrescription(user as IJWTPayload, req.body);
@@ -21,7 +21,7 @@ const createPrescription = catchAsync(async (req: Request & { user?: IJWTPayload
     })
 });
 
-const getPrescriptions = catchAsync(async (req: Request & { user?: IJWTPayload }, res: Response) => {
+const getPrescriptions = catchAsync(async (req: Request & { user?: any }, res: Response) => {
     const user = req.user;
     const options = pick(req.query, ['limit', 'page', 'sortBy', 'sortOrder'])
 
