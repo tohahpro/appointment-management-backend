@@ -18,6 +18,8 @@ router.get("/:id", auth(UserRole.ADMIN), AppointmentController.getAppointmentsBy
 
 router.post('/:id/initiate-payment', auth(UserRole.PATIENT), paymentLimiter, AppointmentController.initiatePayment);
 
+router.get("/:id/join", auth(UserRole.PATIENT, UserRole.DOCTOR), AppointmentController.getVideoCallLink);
+
 router.patch("/meet-link/:id", auth(UserRole.DOCTOR, UserRole.ADMIN), AppointmentController.updateAppointmentVideoLink);
 
 router.patch("/status/:id", auth(UserRole.DOCTOR, UserRole.ADMIN), AppointmentController.updateAppointmentStatus);
