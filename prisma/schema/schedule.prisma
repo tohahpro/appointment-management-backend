@@ -1,14 +1,14 @@
 model Schedule {
-    id            String   @id @default(uuid())
-    startDateTime DateTime
-    endDateTime   DateTime
-    isBooked      Boolean  @default(false)
-    createdAt     DateTime @default(now())
-    updatedAt     DateTime @updatedAt
+  id            String   @id @default(uuid())
+  startDateTime DateTime
+  endDateTime   DateTime
+  isBooked      Boolean  @default(false)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
 
-    doctorId     String
-    doctor       Doctor       @relation(fields: [doctorId], references: [id], onDelete: Cascade)
-    appointments Appointment?
+  doctorId     String
+  doctor       Doctor       @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+  appointments Appointment?
 
-    @@map("schedules")
+  @@map("schedules")
 }

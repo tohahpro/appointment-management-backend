@@ -21,6 +21,19 @@ const createAppointment = catchAsync(async (req: Request, res: Response) => {
     })
 });
 
+const getBookingStatus = catchAsync(async (req: Request, res: Response) => {
+    const result = await AppointmentService.getBookingStatus(
+        req.user as IJWTPayload
+    );
+
+    sendResponse(res, {
+        statusCode: httpStatus.OK,
+        success: true,
+        message: "Booking status retrieved successfully",
+        data: result
+    });
+});
+
 const getMyAppointments = catchAsync(async (req: Request, res: Response) => {
     const options = pick(req.query, ["page", "limit", "sortBy", "sortOrder"])
     const filters = pick(req.query, ["status", "paymentStatus"])
@@ -126,6 +139,7 @@ const getVideoCallLink = catchAsync(async (req: Request, res: Response) => {
 export const AppointmentController = {
     getVideoCallLink,
     createAppointment,
+    getBookingStatus,
     getMyAppointments,
     getAllAppointments,
     updateAppointmentStatus,

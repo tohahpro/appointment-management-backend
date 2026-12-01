@@ -1,0 +1,23 @@
+// export const BOOKING_CONFIG = {
+//     MAX_ACTIVE_UNPAID: 1,
+//     MAX_FAILED_ATTEMPTS: 4,
+//     PAYMENT_TIMEOUT_MINUTES: 20,
+//     ATTEMPT_WINDOW_HOURS: 24,
+//     BLOCK_DURATION_HOURS: 24
+// } as const;
+
+
+
+export const BOOKING_CONFIG = {
+    MAX_ACTIVE_UNPAID: 4,
+    MAX_FAILED_ATTEMPTS: 4,
+    PAYMENT_TIMEOUT_MINUTES: 20,
+    ATTEMPT_WINDOW_HOURS: 24,
+
+    PENALTY_MINUTES: {
+        FIRST: 2,
+        SECOND: 1,
+        THIRD: 1,
+        FINAL: 24 * 60
+    }
+} as const;

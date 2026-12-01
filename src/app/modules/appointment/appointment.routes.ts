@@ -10,6 +10,8 @@ const router = express.Router();
 
 router.post("/", auth(UserRole.PATIENT), validateRequest(AppointmentValidation.createAppointment), AppointmentController.createAppointment);
 
+router.get("/booking-status", auth(UserRole.PATIENT), AppointmentController.getBookingStatus);
+
 router.get("/", auth(UserRole.ADMIN), AppointmentController.getAllAppointments);
 
 router.get("/my-appointments", auth(UserRole.PATIENT, UserRole.DOCTOR), AppointmentController.getMyAppointments);
