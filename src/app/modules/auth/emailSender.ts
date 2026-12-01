@@ -19,7 +19,7 @@ const emailSender = async (
     });
 
     const info = await transporter.sendMail({
-        from: '"PrimeWellness Health Care" <tohahpro@gmail.com>', // sender address
+        from: '"Tarevia Health Care" <tohahpro@gmail.com>', // sender address
         to: email, // list of receivers
         subject: "Reset Password Link", // Subject line
         //text: "Hello world?", // plain text body

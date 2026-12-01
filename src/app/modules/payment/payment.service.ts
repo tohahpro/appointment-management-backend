@@ -1,6 +1,7 @@
 import Stripe from "stripe";
 import { prisma } from "../../shared/prisma";
 import { PaymentStatus } from "@prisma/client";
+import { sendPaymentInvoice } from "./payment.invoice";
 
 
 const handleStripeWebhookEvent = async (event: Stripe.Event) => {
@@ -48,7 +49,7 @@ const handleStripeWebhookEvent = async (event: Stripe.Event) => {
                         paymentStatus: session.payment_status === "paid" ? PaymentStatus.Paid : PaymentStatus.Unpaid
                     }
                 });
-                
+
                 await tx.payment.update({
                     where: {
                         id: paymentId
@@ -60,6 +61,15 @@ const handleStripeWebhookEvent = async (event: Stripe.Event) => {
                     }
                 });
             });
+
+            try {
+                await sendPaymentInvoice(paymentId);
+
+                console.log("✅ Payment invoice sent successfully");
+            } catch (error) {
+                console.error("❌ Failed to send payment invoice:", error);
+            }
+
 
             console.log(`✅ Payment ${session.payment_status} for appointment ${appointmentId}`);
             break;
