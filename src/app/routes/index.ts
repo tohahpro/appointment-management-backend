@@ -9,6 +9,7 @@ import { AppointmentRoutes } from '../modules/appointment/appointment.routes';
 import { ReviewRoutes } from '../modules/review/review.routes';
 import { PrescriptionRoutes } from '../modules/prescription/prescription.routes';
 import { MetaRoutes } from '../modules/meta/meta.routes';
+import { AIRecommendationRoutes } from '../modules/AiRecommendation/aiRecommendation.routes';
 
 
 const router = express.Router();
@@ -53,6 +54,10 @@ const moduleRoutes = [
     {
         path: '/meta',
         route: MetaRoutes
+    },
+    {
+        path: '/ai-recommendation',
+        route: AIRecommendationRoutes
     },
 ];
 

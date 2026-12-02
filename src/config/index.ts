@@ -39,6 +39,11 @@ export default {
         resend_api_key: process.env.RESEND_API_KEY
     },
     open_router_api_key: process.env.ROUTER_API_KEY,
+    groq: {
+        api_key: process.env.GROQ_API_KEY,
+        model: process.env.GROQ_MODEL,
+        enabled: process.env.AI_RECOMMENDATION_ENABLED === "true"
+    },
     stripeSecretKey: process.env.STRIPE_SECRET_KEY,
     stripeWebHookSecret: process.env.STRIPE_WEB_HOOK_SECRET,
 }
