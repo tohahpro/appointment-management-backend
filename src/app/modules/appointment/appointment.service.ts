@@ -769,9 +769,86 @@ const getVideoCallLink = async (user: IJWTPayload, appointmentId: string) => {
     return { url: `https://meet.jit.si/tarevia-${appointment.videoCallingID}` };
 };
 
+const cancelAppointment = async (user: IJWTPayload, appointmentId: string) => {
+
+    return prisma.$transaction(async (tx) => {
+
+        // Find patient's unpaid appointment
+        const appointment = await tx.appointment.findFirst({
+            where: {
+                id: appointmentId,
+                patient: {
+                    email: user.email,
+                    isDeleted: false
+                },
+                status: AppointmentStatus.SCHEDULE,
+                paymentStatus: PaymentStatus.Unpaid,
+                payment: {
+                    is: {
+                        status: PaymentStatus.Unpaid
+                    }
+                },
+                prescription: { is: null },
+                review: { is: null }
+            },
+            select: {
+                id: true,
+                scheduleId: true
+            }
+        });
+
+        if (!appointment) {
+            throw new ApiError(httpStatus.NOT_FOUND, "Appointment not found or cannot be cancelled");
+        }
+
+        // Delete unpaid payment
+        const deletedPayment = await tx.payment.deleteMany({
+            where: {
+                appointmentId: appointment.id,
+                status: PaymentStatus.Unpaid
+            }
+        });
+
+        if (deletedPayment.count !== 1) {
+            throw new ApiError(httpStatus.CONFLICT, "Appointment payment status has changed");
+        }
+
+        // Delete appointment
+        const deletedAppointment = await tx.appointment.deleteMany({
+            where: {
+                id: appointment.id,
+                status: AppointmentStatus.SCHEDULE,
+                paymentStatus: PaymentStatus.Unpaid
+            }
+        });
+
+        if (deletedAppointment.count !== 1) {
+            throw new ApiError(httpStatus.CONFLICT, "Unable to cancel appointment");
+        }
+
+        // Release booked schedule
+        const releasedSchedule = await tx.schedule.updateMany({
+            where: {
+                id: appointment.scheduleId,
+                isBooked: true
+            },
+            data: {
+                isBooked: false
+            }
+        });
+
+        return {
+            cancelledAppointments: deletedAppointment.count,
+            releasedSchedules: releasedSchedule.count
+        };
+
+    });
+};
+
 export const AppointmentService = {
     getVideoCallLink,
     createAppointment,
+    cancelAppointment,
     getBookingStatus,
     getMyAppointments,
     getAllAppointments,

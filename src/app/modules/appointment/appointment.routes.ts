@@ -26,4 +26,6 @@ router.patch("/meet-link/:id", auth(UserRole.DOCTOR, UserRole.ADMIN), Appointmen
 
 router.patch("/status/:id", auth(UserRole.DOCTOR, UserRole.ADMIN), AppointmentController.updateAppointmentStatus);
 
+router.patch("/cancel/:id", auth(UserRole.PATIENT), AppointmentController.cancelAppointment);
+
 export const AppointmentRoutes = router;

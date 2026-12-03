@@ -135,11 +135,29 @@ const getVideoCallLink = catchAsync(async (req: Request, res: Response) => {
     })
 });
 
+const cancelAppointment = catchAsync(async (req: Request, res: Response) => {
+    const { id } = req.params;
+
+    const result = await AppointmentService.cancelAppointment(
+        req.user as IJWTPayload,
+        id as string
+    );
+
+    sendResponse(res, {
+        statusCode: httpStatus.OK,
+        success: true,
+        message: "Appointment cancelled successfully!",
+        data: result
+    });
+}
+);
+
 
 export const AppointmentController = {
     getVideoCallLink,
     createAppointment,
     getBookingStatus,
+    cancelAppointment,
     getMyAppointments,
     getAllAppointments,
     updateAppointmentStatus,

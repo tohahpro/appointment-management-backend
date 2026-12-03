@@ -17,7 +17,7 @@ export const BOOKING_CONFIG = {
     PENALTY_MINUTES: {
         FIRST: 2,
         SECOND: 1,
-        THIRD: 1,
+        THIRD: 10,
         FINAL: 24 * 60
     }
 } as const;
