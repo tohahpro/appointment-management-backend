@@ -8,7 +8,7 @@ import { pick } from '../../helper/pick';
 import { reviewFilterableFields } from './review.contant';
 
 
-const insertIntoDB = catchAsync(async (req: Request & { user?: IJWTPayload }, res: Response) => {
+const insertIntoDB = catchAsync(async (req: Request, res: Response) => {
     
     const user = req.user;
     const result = await ReviewService.insertIntoDB(user as IJWTPayload, req.body);
@@ -37,7 +37,7 @@ const getAllFromDB = catchAsync(async (req: Request, res: Response) => {
 const getSingleFromDB = catchAsync(async (req: Request, res: Response) => {
     const userId = req.params.id;
     const options = pick(req.query, ['limit', 'page', 'sortBy', 'sortOrder']);
-    const result = await ReviewService.getSingleFromDB(userId, options);
+    const result = await ReviewService.getSingleFromDB(userId as string, options);
     sendResponse(res, {
         statusCode: httpStatus.OK,
         success: true,
